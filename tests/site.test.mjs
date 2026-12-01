@@ -100,3 +100,18 @@ test('security headers keep a strict CSP on every path', () => {
     assert.ok(csp.includes(directive), `_headers: CSP is missing ${directive}`);
   }
 });
+
+test('the home-page shield labels every practice area at every screen size', async () => {
+  const { services } = await import('../src/data/services.ts');
+  const home = pages.find(({ file }) => file === 'index.html')?.html ?? '';
+  const labels = [...home.matchAll(/<text\b[^>]*>([^<]*)<\/text>/g)].map((m) => m[1]);
+  assert.deepEqual(labels, services.map((s) => s.short), 'index.html: shield labels do not match services.ts');
+
+  const css = readdirSync(dist, { recursive: true })
+    .filter((f) => f.endsWith('.css'))
+    .map((f) => readFileSync(join(dist, f), 'utf8'))
+    .join('\n');
+  for (const [, selector, body] of css.matchAll(/([^{}]*shield__labels[^{}]*)\{([^}]*)\}/g)) {
+    assert.ok(!/display:\s*none|visibility:\s*hidden/.test(body), `CSS hides the shield labels: ${selector.trim()}`);
+  }
+});
