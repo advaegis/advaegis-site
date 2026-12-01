@@ -3,10 +3,12 @@
 //   outage only warns, after one retry (the lockfile's integrity hashes still apply).
 //   Node (.nvmrc): fail if past end-of-life or within 90 days of it.
 //   Direct dependencies: fail if deprecated, or 2+ major versions behind latest;
-//   warn if 1 major behind (on 0.x, any newer minor line).
+//   warn if 1 major behind (on 0.x, any newer minor line). When installed packages
+//   declare peer ranges that exclude the latest version, name them as the blocker.
 // Part of `npm run security`; run weekly in CI so drift is caught without a code change.
 import { readFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
+import { satisfies } from './semver-range.mjs';
 
 const root = new URL('../', import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), 'utf8');
@@ -56,6 +58,30 @@ const pkg = JSON.parse(read('package.json'));
 const direct = Object.keys({ ...pkg.dependencies, ...pkg.devDependencies });
 const parse = (v) => v.split('.').map(Number);
 
+// Installed packages whose peer range for `name` excludes release `version`, as a
+// phrase for the message: "held back by a@1 (and 2 others), which support only "<7"".
+// A range the matcher cannot read is skipped with a warning, never a crash.
+const lock = JSON.parse(read('package-lock.json'));
+function heldBackBy(name, version) {
+  const found = new Map();
+  for (const [path, entry] of Object.entries(lock.packages)) {
+    const range = entry.peerDependencies?.[name];
+    if (!range) continue;
+    const pkgName = path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
+    try {
+      if (satisfies(version, range)) continue;
+    } catch {
+      warn(`${pkgName}@${entry.version}: cannot read its peer range "${range}" for ${name}`);
+      continue;
+    }
+    found.set(`${pkgName}@${entry.version}`, range);
+  }
+  if (!found.size) return '';
+  const [[first, range], ...rest] = found;
+  const others = rest.length ? ` (and ${rest.length} other${rest.length > 1 ? 's' : ''})` : '';
+  return `held back by ${first}${others}, which support only "${range}"`;
+}
+
 for (const name of direct) {
   const installed = JSON.parse(read(`node_modules/${name}/package.json`)).version;
   // Abbreviated metadata: dist-tags plus per-version deprecation, without full READMEs.
@@ -69,10 +95,13 @@ for (const name of direct) {
   const behind = lMajor - iMajor;
 
   if (deprecated) fail(`${name}@${installed} is deprecated: ${deprecated}`);
-  else if (behind >= 2) fail(`${name}@${installed} is ${behind} majors behind ${latest}: likely out of support`);
-  else if (behind === 1 || (iMajor === 0 && lMajor === 0 && lMinor > iMinor))
-    warn(`${name}@${installed} is behind ${latest}: plan the upgrade`);
-  else ok(`${name}@${installed} (latest ${latest})`);
+  else if (behind >= 2) {
+    const held = heldBackBy(name, latest);
+    fail(`${name}@${installed} is ${behind} majors behind ${latest}: likely out of support${held ? `; ${held}` : ''}`);
+  } else if (behind === 1 || (iMajor === 0 && lMajor === 0 && lMinor > iMinor)) {
+    const held = heldBackBy(name, latest);
+    warn(`${name}@${installed} is behind ${latest}: ${held ? `${held}; upgrade when they do` : 'plan the upgrade'}`);
+  } else ok(`${name}@${installed} (latest ${latest})`);
 }
 
 process.exit(failed ? 1 : 0);
