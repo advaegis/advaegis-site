@@ -89,9 +89,13 @@ const description = `Layers of practice, from the core outwards: ${services
     from { opacity: 0; }
   }
 
-  @media (max-width: 40rem) {
-    .shield__labels {
-      display: none;
+  /* Single-column hero (same breakpoint as src/pages/index.astro): the graphic is drawn
+     at roughly 0.5-0.75 scale, so enlarge the labels to stay readable (about 11-14px).
+     18 is the most that still fits "Architecture" on the innermost layer's top edge. */
+  @media (max-width: 52rem) {
+    .shield__labels text {
+      font-size: 18px;
+      letter-spacing: 0;
     }
   }
 </style>
