@@ -7,8 +7,9 @@ export const site = {
   url: 'https://www.advaegis.com',
   description:
     'Advaegis builds technology that helps people and small businesses stay on top of everyday life, and helps engineering teams keep their platforms dependable and put agentic AI to work.',
-  // Shown in the footer: what the name means.
-  nameNote: 'Advaegis is short for advanced aegis, the protective shield of Greek myth.',
+  // Shown in the footer: one plain line on what the company does. Do not explain the name.
+  footerNote:
+    'Advaegis builds apps for everyday life and helps engineering teams keep their platforms dependable.',
   email: 'hello@advaegis.com', // Google Workspace alias of admin@
 
   // Statutory trading disclosures (Companies Act 2006 / Trading Disclosures Regulations 2008).
