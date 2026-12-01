@@ -32,7 +32,7 @@ when a reviewed pull request is merged to `main`. `.claude/settings.json` blocks
 | Security and cache headers | `public/_headers` |
 | Cloudflare Worker config and domains | `wrangler.jsonc` |
 | Site tests (built-output checks) | `tests/site.test.mjs` |
-| Support and end-of-life rules | `scripts/support-check.mjs` |
+| Support and end-of-life rules | `scripts/support-check.mjs` (range matching in `scripts/semver-range.mjs`) |
 | CI and production deploy | `.github/workflows/ci.yml` |
 | Dependency update PRs | `.github/dependabot.yml` |
 | What Claude Code may run | `.claude/settings.json` |
@@ -97,7 +97,8 @@ Every PR must leave `npm run security` passing. CI enforces it on PRs and runs i
   built pages before and after (text and HTML), not just whether the build passes.
   Stay on a supported major version (Astro gives security fixes to one previous major only).
   When a check warns that a dependency is one major behind, open an upgrade PR rather than
-  waiting for it to fail.
+  waiting for it to fail, unless the warning says the upgrade is held back by another
+  package's peer range: then wait for that package to support it.
 - **Install scripts are denied** (`allowScripts` in `package.json`). Approving one is an
   install decision: ask first, and say what the script does and why the prebuilt binary
   isn't enough.
