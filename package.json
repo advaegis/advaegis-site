@@ -27,6 +27,11 @@
     "typescript": "^6.0.3",
     "wrangler": "^4.169.0"
   },
+  "overrides": {
+    "miniflare": {
+      "ws": "^8.23.1"
+    }
+  },
   "allowScripts": {
     "esbuild": false,
     "workerd": false,
