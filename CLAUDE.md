@@ -27,6 +27,7 @@ when a reviewed pull request is merged to `main`. `.claude/settings.json` blocks
 | Company facts, email, nav, founder details | `src/site.config.ts` (single source of truth) |
 | Consulting areas (also drives the home-page shield layers) | `src/data/services.ts` |
 | A product, or add a new one | `src/content/products/<slug>.md` (schema in `src/content.config.ts`) |
+| Hide or show all products | `showProducts` in `src/site.config.ts` |
 | Colours, type scale, spacing, buttons | `src/styles/global.css` (design tokens at the top) |
 | Shield geometry (logo, favicon, hero) | `src/lib/shield.ts` |
 | Security and cache headers | `public/_headers` |
@@ -38,7 +39,9 @@ when a reviewed pull request is merged to `main`. `.claude/settings.json` blocks
 | What Claude Code may run | `.claude/settings.json` |
 
 A new product needs only a Markdown file and its images under `public/images/products/<slug>/`.
-The home page, `/products/`, `/products/<slug>/` and the sitemap pick it up automatically.
+The home page, `/products/`, `/products/<slug>/` and the sitemap pick it up automatically,
+as long as `showProducts` in `src/site.config.ts` is `true`. While it is `false`, no product
+page is built and nothing links to one.
 A new top-level page also needs adding to `pages` in `src/pages/sitemap.xml.ts` and, if it
 belongs in the menu, to `nav` in `src/site.config.ts`.
 
