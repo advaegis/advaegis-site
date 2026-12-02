@@ -2,6 +2,15 @@
 import Base from '../../layouts/Base.astro';
 import ProductFeature from '../../components/ProductFeature.astro';
 import { getProducts } from '../../lib/products';
+import { site } from '../../site.config';
+
+/**
+ * The /products/ list. A rest route rather than index.astro, so that it is not built
+ * while site.showProducts is false (an undefined rest parameter is the bare /products/).
+ */
+export function getStaticPaths() {
+  return site.showProducts ? [{ params: { list: undefined } }] : [];
+}
 
 const products = await getProducts();
 ---

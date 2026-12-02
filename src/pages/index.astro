@@ -5,6 +5,7 @@ import ProductFeature from '../components/ProductFeature.astro';
 import ServiceList from '../components/ServiceList.astro';
 import ContactBlock from '../components/ContactBlock.astro';
 import { getProducts } from '../lib/products';
+import { site } from '../site.config';
 
 const products = await getProducts();
 ---
@@ -19,21 +20,23 @@ const products = await getProducts();
         to work.
       </p>
       <p class="hero__actions">
-        <a class="button button--solid" href="/products/">See our products</a>
-        <a class="button" href="/consulting/">Explore consulting</a>
+        {site.showProducts && <a class="button button--solid" href="/products/">See our products</a>}
+        <a class:list={['button', { 'button--solid': !site.showProducts }]} href="/consulting/">Explore consulting</a>
       </p>
     </div>
     <LayeredShield />
   </section>
 
-  <section class="section" aria-labelledby="products-title">
-    <div class="wrap">
-      <h2 id="products-title">What we're building</h2>
-      <div class="stack">
-        {products.map((product) => <ProductFeature product={product} />)}
+  {products.length > 0 && (
+    <section class="section" aria-labelledby="products-title">
+      <div class="wrap">
+        <h2 id="products-title">What we're building</h2>
+        <div class="stack">
+          {products.map((product) => <ProductFeature product={product} />)}
+        </div>
       </div>
-    </div>
-  </section>
+    </section>
+  )}
 
   <section class="section" aria-labelledby="consulting-title">
     <div class="wrap">
