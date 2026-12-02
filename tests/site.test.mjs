@@ -115,3 +115,16 @@ test('the home-page shield labels every practice area at every screen size', asy
     assert.ok(!/display:\s*none|visibility:\s*hidden/.test(body), `CSS hides the shield labels: ${selector.trim()}`);
   }
 });
+
+test('products are built and linked only while site.showProducts is on', () => {
+  const productPages = pages.filter(({ file }) => file.startsWith('products/'));
+  if (site.showProducts) {
+    assert.ok(productPages.some(({ file }) => file === 'products/index.html'), 'products/index.html was not built');
+    return;
+  }
+  assert.deepEqual(productPages.map(({ file }) => file), [], 'product pages were built while products are hidden');
+  for (const { file, html } of pages) {
+    const links = attrs(html, 'href').filter((href) => href.startsWith('/products/'));
+    assert.deepEqual(links, [], `${file}: links to hidden product pages`);
+  }
+});

@@ -2,6 +2,13 @@
  * Single source of truth for company facts and site-wide settings.
  * Change details here, never in components or pages.
  */
+/**
+ * Show the products? While false, /products/ and every product page are not built,
+ * and nothing links to them (menus, home page, sitemap). The product Markdown and
+ * images stay in place: set this back to true to bring them all back.
+ */
+const showProducts = false;
+
 export const site = {
   name: 'Advaegis',
   url: 'https://www.advaegis.com',
@@ -27,8 +34,10 @@ export const site = {
     linkedin: 'https://www.linkedin.com/in/sathishkumarcs/',
   },
 
+  showProducts,
+
   nav: [
-    { href: '/products/', label: 'Products' },
+    ...(showProducts ? [{ href: '/products/', label: 'Products' }] : []),
     { href: '/consulting/', label: 'Consulting' },
     { href: '/contact/', label: 'Contact' },
   ],

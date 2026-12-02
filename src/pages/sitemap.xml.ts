@@ -3,7 +3,13 @@ import { site } from '../site.config';
 import { getProducts, productHref } from '../lib/products';
 
 /** Static pages to list. Add new top-level pages here. */
-const pages = ['/', '/products/', '/consulting/', '/contact/', '/privacy/'];
+const pages = [
+  '/',
+  ...(site.showProducts ? ['/products/'] : []),
+  '/consulting/',
+  '/contact/',
+  '/privacy/',
+];
 
 export const GET: APIRoute = async () => {
   const products = await getProducts();

@@ -1,8 +1,11 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { site } from '../site.config';
 
 export type Product = CollectionEntry<'products'>;
 
+/** Products in display order; none while site.showProducts is false. */
 export async function getProducts(): Promise<Product[]> {
+  if (!site.showProducts) return [];
   const all = await getCollection('products');
   return all.sort((a, b) => a.data.order - b.data.order);
 }
