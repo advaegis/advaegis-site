@@ -7,7 +7,7 @@
  * and nothing links to them (menus, home page, sitemap). The product Markdown and
  * images stay in place: set this back to true to bring them all back.
  */
-const showProducts = false;
+const showProducts = true;
 
 export const site = {
   name: 'Advaegis',
